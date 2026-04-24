@@ -6,63 +6,157 @@
 <title>Finance Tracker</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
+/* ── Tokens ───────────────────────────────────────────────────── */
+:root {
+  --bg:          #f1f1f6;
+  --surface:     #ffffff;
+  --text:        #1c1c2e;
+  --text-muted:  #72728a;
+  --border:      #dddde8;
+  --grid:        #e8e8f0;
+  --tick:        #9090a8;
+  --row-border:  #ebebf2;
+  --row-hover:   rgba(0,0,0,0.025);
+  --pos:         #276f7c;
+  --neg:         #7c3030;
+  --accent:      #4993a3;
+  --tab-fg:      #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #1b1c2b;
+    --surface:    #252638;
+    --text:       #cccde0;
+    --text-muted: #7878a0;
+    --border:     #353650;
+    --grid:       #282940;
+    --tick:       #8888a8;
+    --row-border: #2c2d44;
+    --row-hover:  rgba(255,255,255,0.03);
+    --pos:        #5db0be;
+    --neg:        #b86060;
+    --accent:     #4993a3;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:         #1b1c2b;
+  --surface:    #252638;
+  --text:       #cccde0;
+  --text-muted: #7878a0;
+  --border:     #353650;
+  --grid:       #282940;
+  --tick:       #8888a8;
+  --row-border: #2c2d44;
+  --row-hover:  rgba(255,255,255,0.03);
+  --pos:        #5db0be;
+  --neg:        #b86060;
+  --accent:     #4993a3;
+}
+
+/* ── Reset & base ─────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: #23243a;
-  color: #dde;
+  background: var(--bg);
+  color: var(--text);
   font-family: system-ui, -apple-system, sans-serif;
   padding: 2rem;
   min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
 }
 
-h1 { font-size: 1.4rem; margin-bottom: 1.5rem; color: #eef; font-weight: 600; }
+/* ── Header ───────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+h1 { font-size: 1.35rem; font-weight: 600; }
 
-.tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-.tab {
-  padding: 0.45rem 1.1rem;
-  border-radius: 6px;
-  border: 1px solid #555;
+.theme-btn {
   background: transparent;
-  color: #ccc;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 34px; height: 34px;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 1rem;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s;
+}
+.theme-btn:hover { border-color: var(--tick); color: var(--text); }
+
+/* ── Tabs ─────────────────────────────────────────────────────── */
+.tabs { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; }
+.tab {
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.88rem;
   transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
-.tab:hover { border-color: #888; color: #eef; }
-.tab.active { background: #2ec4b6; border-color: #2ec4b6; color: #111; font-weight: 600; }
+.tab:hover { border-color: var(--tick); color: var(--text); }
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--tab-fg);
+  font-weight: 600;
+}
 
+/* ── Views ────────────────────────────────────────────────────── */
 .view { display: none; }
 .view.active { display: block; }
 
-.card { background: #2b2d40; border-radius: 12px; padding: 1.5rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
 
-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+/* ── Table ────────────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 th {
   text-align: right;
-  padding: 0.5rem 0.85rem;
-  border-bottom: 1px solid #444;
-  color: #888;
-  font-size: 0.76rem;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  font-weight: 600;
 }
 th:first-child { text-align: left; }
-td { text-align: right; padding: 0.55rem 0.85rem; border-bottom: 1px solid #2e2f44; }
-td:first-child { text-align: left; color: #aaa; }
+td {
+  text-align: right;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--row-border);
+  font-variant-numeric: tabular-nums;
+}
+td:first-child { text-align: left; color: var(--text-muted); }
 tr:last-child td { border-bottom: none; }
-tr:hover td { background: rgba(255,255,255,0.025); }
-.pos { color: #2ec4b6; }
-.neg { color: #e07060; }
+tr:hover td { background: var(--row-hover); }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
 
+/* ── Charts ───────────────────────────────────────────────────── */
 .chart-wrap { position: relative; height: 440px; }
 
-.error { color: #e63946; margin-top: 1rem; font-size: 0.9rem; }
-.error code { background: #1a1b2a; padding: 0.1rem 0.4rem; border-radius: 4px; }
+/* ── Error ────────────────────────────────────────────────────── */
+.error { color: var(--neg); margin-top: 1rem; font-size: 0.9rem; }
+.error code { background: var(--grid); padding: 0.1rem 0.35rem; border-radius: 4px; }
 </style>
 </head>
 <body>
-<h1>Finance Tracker</h1>
+<div class="header">
+  <h1>Finance Tracker</h1>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme">◐</button>
+</div>
 
 <div class="tabs">
   <button class="tab active" data-view="table"   onclick="switchTab(this)">Spreadsheet</button>
@@ -81,18 +175,20 @@ tr:hover td { background: rgba(255,255,255,0.025); }
 </div>
 
 <script>
+/* ── Palette (medium saturation — readable on light + dark) ───── */
 const COLORS = {
-  Income:        '#2ec4b6',
-  Groceries:     '#57cc99',
-  Transport:     '#a8dadc',
-  Entertainment: '#e9c46a',
-  Business:      '#f4a261',
-  Misc:          '#e07060',
-  Bills:         '#e63946',
+  Income:        '#4993a3',
+  Groceries:     '#6a9e6e',
+  Transport:     '#7b9cb5',
+  Entertainment: '#b69a46',
+  Business:      '#b07858',
+  Misc:          '#9a6875',
+  Bills:         '#a04545',
 };
 
 const krFmt  = n => new Intl.NumberFormat('da-DK', { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 }).format(n);
 const krAxis = n => Math.abs(n) >= 1000 ? (n / 1000).toFixed(0) + 'k' : String(n);
+const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 function movingAvg(arr, w = 3) {
   const half = Math.floor(w / 2);
@@ -106,7 +202,30 @@ function movingAvg(arr, w = 3) {
 
 let appData = null;
 const built  = {};
+const charts = {};
 
+/* ── Theme toggle ─────────────────────────────────────────────── */
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function toggleTheme() {
+  document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+  rebuildCharts();
+}
+
+function rebuildCharts() {
+  Object.entries(charts).forEach(([id, c]) => { c.destroy(); delete charts[id]; delete built[id]; });
+  const activeId = document.querySelector('.view.active')?.id;
+  if (activeId && activeId !== 'table' && appData) { buildChart(activeId); built[activeId] = true; }
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (!document.documentElement.dataset.theme) rebuildCharts();
+});
+
+/* ── Tab switching ────────────────────────────────────────────── */
 function switchTab(btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -130,8 +249,7 @@ function buildTable(rows, headers) {
     const balCls  = balance > 0 ? 'pos' : balance < 0 ? 'neg' : '';
     return `<tr>${headers.map(h => {
       if (h === 'period') return `<td>${row[h]}</td>`;
-      const v   = row[h];
-      const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+      const v = row[h], cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
       return `<td class="${cls}">${krFmt(v)}</td>`;
     }).join('')}<td class="${balCls}">${krFmt(balance)}</td></tr>`;
   }).join('');
@@ -144,8 +262,8 @@ function buildStacked() {
   const { rows, expCats } = appData;
   const labels    = rows.map(r => r.period);
   const incomeArr = rows.map(r => r.Income);
+  const grid = cssVar('--grid'), tick = cssVar('--tick');
 
-  /* Draw income bars behind the expense stack */
   const incomeBgPlugin = {
     id: 'incomeBg',
     beforeDatasetsDraw(chart) {
@@ -170,7 +288,7 @@ function buildStacked() {
     }
   };
 
-  new Chart(document.getElementById('stackedCanvas'), {
+  charts.stacked = new Chart(document.getElementById('stackedCanvas'), {
     type: 'bar',
     plugins: [incomeBgPlugin],
     data: {
@@ -188,7 +306,7 @@ function buildStacked() {
       plugins: {
         legend: {
           labels: {
-            color: '#bbb',
+            color: tick,
             boxWidth: 14,
             generateLabels(chart) {
               const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
@@ -209,8 +327,8 @@ function buildStacked() {
         }
       },
       scales: {
-        x: { stacked: true, ticks: { color: '#aaa' }, grid: { color: '#2a2c42' } },
-        y: { stacked: true, ticks: { color: '#aaa', callback: krAxis }, grid: { color: '#2a2c42' } },
+        x: { stacked: true, ticks: { color: tick }, grid: { color: grid } },
+        y: { stacked: true, ticks: { color: tick, callback: krAxis }, grid: { color: grid } },
       }
     }
   });
@@ -221,16 +339,14 @@ function buildMoving() {
   const { rows, expCats } = appData;
   const labels   = rows.map(r => r.period);
   const datasets = [];
+  const grid = cssVar('--grid'), tick = cssVar('--tick');
 
   expCats.forEach(cat => {
     const actual = rows.map(r => Math.abs(r[cat]));
-    const ma     = movingAvg(actual);
     const color  = COLORS[cat];
-
-    /* Moving average line */
     datasets.push({
       label: cat,
-      data: ma,
+      data: movingAvg(actual),
       type: 'line',
       borderColor: color,
       backgroundColor: 'transparent',
@@ -238,21 +354,20 @@ function buildMoving() {
       pointRadius: 0,
       borderWidth: 2,
     });
-    /* Actual data points */
     datasets.push({
       label: `_${cat}`,
       data: actual,
       type: 'line',
       borderColor: 'transparent',
       pointBackgroundColor: color,
-      pointRadius: 5,
-      pointHoverRadius: 7,
+      pointRadius: 4,
+      pointHoverRadius: 6,
       showLine: false,
       fill: false,
     });
   });
 
-  new Chart(document.getElementById('movingCanvas'), {
+  charts.moving = new Chart(document.getElementById('movingCanvas'), {
     type: 'line',
     data: { labels, datasets },
     options: {
@@ -261,9 +376,17 @@ function buildMoving() {
       plugins: {
         legend: {
           labels: {
-            color: '#bbb',
+            color: tick,
             boxWidth: 14,
             filter: item => !item.text.startsWith('_'),
+          },
+          onClick(e, item, legend) {
+            const chart   = legend.chart;
+            const idx     = item.datasetIndex;
+            const visible = !chart.isDatasetVisible(idx);
+            chart.setDatasetVisibility(idx, visible);
+            chart.setDatasetVisibility(idx + 1, visible);
+            chart.update();
           }
         },
         tooltip: {
@@ -273,8 +396,8 @@ function buildMoving() {
         }
       },
       scales: {
-        x: { ticks: { color: '#aaa' }, grid: { color: '#2a2c42' } },
-        y: { ticks: { color: '#aaa', callback: krAxis }, grid: { color: '#2a2c42' } },
+        x: { ticks: { color: tick }, grid: { color: grid } },
+        y: { ticks: { color: tick, callback: krAxis }, grid: { color: grid } },
       }
     }
   });
@@ -299,9 +422,8 @@ async function init() {
     const v = l.split(',');
     return Object.fromEntries(headers.map((h, i) => [h, i === 0 ? v[i].trim() : parseFloat(v[i])]));
   });
-  const expCats = headers.filter(h => h !== 'period' && h !== 'Income');
 
-  appData = { rows, headers, expCats };
+  appData = { rows, headers, expCats: headers.filter(h => h !== 'period' && h !== 'Income') };
   buildTable(rows, headers);
 }
 
